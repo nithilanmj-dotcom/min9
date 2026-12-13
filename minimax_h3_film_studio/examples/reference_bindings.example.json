@@ -1,0 +1,7 @@
+[
+  {
+    "asset_id": "REPLACE_WITH_ASSET_ID",
+    "node_id": "REPLACE_WITH_ACTUAL_LOADIMAGE_NODE_ID",
+    "input_name": "image"
+  }
+]

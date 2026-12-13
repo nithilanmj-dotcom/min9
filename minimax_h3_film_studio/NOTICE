@@ -1,0 +1,4 @@
+This Studio package does not include or redistribute MiniMax H3 model weights.
+The MiniMax H3 model family is subject to the MiniMax H3 Community License Agreement:
+https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE
+Check the license before using, modifying, distributing, or commercially displaying H3 outputs.
