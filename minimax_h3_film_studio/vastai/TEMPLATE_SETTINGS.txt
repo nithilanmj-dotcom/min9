@@ -1,0 +1,17 @@
+VAST.AI OFFICIAL MINIMAX H3 MODEL TEMPLATE
+
+Recommended route: https://vast.ai/model/minimax-h3
+Click Deploy Now; choose ComfyUI engine and Flagship/BF16 Ref2VA if available.
+Vast currently recommends 1x RTX PRO 6000 Server Edition (96 GB VRAM).
+Check live hardware availability and hourly rate in the Vast deployment wizard.
+
+Expose container TCP ports:
+  8188  Existing Vast ComfyUI UI/API
+  8501  MiniMax H3 Film Studio dashboard
+
+Attach persistent Vast volume mounted at /data (300–500 GB starting point).
+Upload/extract package to /data/minimax_h3_film_studio then run:
+  bash vastai/connect_vast_model.sh
+
+This reuses the preconfigured ComfyUI service when its API is already running.
+Full guide: vastai/VAST_MODEL_TEMPLATE_INTEGRATION.md

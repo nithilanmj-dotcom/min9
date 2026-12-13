@@ -1,0 +1,26 @@
+{
+  "workflow_file": "",
+  "comfyui_url": "http://127.0.0.1:8188",
+  "comfyui_output_dir": "C:/ComfyUI/output",
+  "comfyui_input_dir": "C:/ComfyUI/input",
+  "prompt_bindings": [
+    {"node_id": "REPLACE_WITH_REAL_NODE_ID", "input_name": "text"}
+  ],
+  "filename_binding": {
+    "node_id": "REPLACE_WITH_SAVEVIDEO_NODE_ID",
+    "input_name": "filename_prefix"
+  },
+  "duration_binding": {
+    "node_id": "REPLACE_WITH_H3_NODE_ID",
+    "input_name": "length",
+    "value_mode": "planned_frames"
+  },
+  "reference_bindings": [
+    {
+      "asset_id": "REPLACE_WITH_ASSET_ID",
+      "node_id": "REPLACE_WITH_LOADER_NODE_ID",
+      "input_name": "image"
+    }
+  ],
+  "notes": "Load the current official H3 R2V template and map actual API nodes. Never guess node IDs."
+}

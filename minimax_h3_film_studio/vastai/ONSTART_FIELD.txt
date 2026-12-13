@@ -1,0 +1,3 @@
+# Paste this into Vast.ai Template -> On-start Script.
+# Recommended install location: /data/minimax_h3_film_studio
+bash /data/minimax_h3_film_studio/vastai/vastai_onstart.sh
