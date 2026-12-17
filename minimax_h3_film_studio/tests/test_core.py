@@ -66,6 +66,32 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(result["3"]["inputs"]["length"], 243)
         self.assertEqual(result["4"]["inputs"]["image"], "studio/ref.png")
 
+    def test_lora_mapping_sets_loader_and_adds_trigger(self):
+        workflow = {
+            "1": {"class_type": "CLIPTextEncode", "inputs": {"text": "old prompt"}},
+            "2": {"class_type": "SaveVideo", "inputs": {"filename_prefix": "old"}},
+            "3": {"class_type": "ReferenceToVideo", "inputs": {"length": 125}},
+            "4": {"class_type": "LoraLoaderModelOnly", "inputs": {
+                "lora_name": "old.safetensors", "strength_model": 0.5, "model": ["5", 0]
+            }},
+        }
+        binding = {
+            "prompt_bindings": [{"node_id": "1", "input_name": "text"}],
+            "filename_binding": {"node_id": "2", "input_name": "filename_prefix"},
+            "duration_binding": {"node_id": "3", "input_name": "length", "value_mode": "planned_frames"},
+            "lora_bindings": [{
+                "enabled": True, "node_id": "4", "name_input": "lora_name",
+                "strength_input": "strength_model", "model_file": "3d_style.safetensors",
+                "strength": 0.4, "trigger": "3dsrx"
+            }]
+        }
+        shot = {"shot_id": "SC001_SH001", "h3_prompt": "new prompt", "planned_frames": 243,
+                "target_seconds": 10, "versions": []}
+        result = make_workflow(workflow, binding, shot, "proj")
+        self.assertEqual(result["4"]["inputs"]["lora_name"], "3d_style.safetensors")
+        self.assertEqual(result["4"]["inputs"]["strength_model"], 0.4)
+        self.assertIn("3dsrx", result["1"]["inputs"]["text"])
+
     def test_connected_prompt_input_is_not_overwritten(self):
         workflow = {"1": {"class_type": "CLIPTextEncode", "inputs": {"text": ["9", 0]}}}
         binding = {"prompt_bindings": [{"node_id": "1", "input_name": "text"}]}

@@ -58,3 +58,16 @@ Package version: 0.2 (Vast.ai deployment added)
 Added `vastai/connect_vast_model.sh` and `vastai/VAST_MODEL_TEMPLATE_INTEGRATION.md` for Vast's official MiniMax H3 ComfyUI model catalog deployment. The connector searches for an existing ComfyUI installation, checks the local API, and reuses the running service when available. It attempts to read the server process input/output paths for Film Studio clip discovery.
 
 Validation: shell syntax checks and Python unit tests. No live Vast.ai instance or GPU inference was available during this build; actual model-template path discovery and end-to-end rendering must still be checked on the deployed instance.
+
+
+## v0.4 adapter integration
+
+- Added a curated Hugging Face adapter catalog and selective `huggingface_hub` downloader.
+- Added a Model Library page with installed-weight inventory and per-model install actions.
+- Added explicit API-workflow LoRA loader bindings: selected filename, strength and optional prompt trigger are applied only to user-mapped existing loader nodes.
+- Added persistent `model_patches` directory and ComfyUI extra-model-path registration for Vast.ai.
+- Added Motion Transfer workflow download staging and adapter compatibility documentation.
+- Corrected the ControlNet recommendation: installer selects the current Comfy-Org Fun ControlNet Union 2.0 pruned BF16 patch (8.38 GB), not the legacy Alibaba-PAI original.
+- Added tests for LoRA loader mapping and trigger injection.
+
+Not validated: live Hugging Face downloads, gated repository access, actual H3 inference, GPU compatibility, and end-to-end ControlNet/Motion Transfer execution. Motion Transfer and ControlNet still require their dedicated compatible ComfyUI graphs; downloading a weight does not activate or rewire those workflows.

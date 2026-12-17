@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "solricks_3d",
+      "name": "3D Animation Style",
+      "repo_id": "SOLRICKS/3D-Animation-Style-MiniMax-H3",
+      "patterns": [
+        "*.safetensors"
+      ],
+      "target": "loras",
+      "type": "lora",
+      "trigger": "3dsrx",
+      "default_strength_i2v": 0.4,
+      "default_strength_t2v": 0.8,
+      "notes": "Gated Hugging Face repository: accept its model terms and authenticate before download. T2V-trained; creator says style carries over to I2V."
+    },
+    {
+      "id": "third_person",
+      "name": "Game CG / Third-Person View",
+      "repo_id": "WarmBloodAban/Minimax_H3_LoRAs",
+      "patterns": [
+        "*.safetensors"
+      ],
+      "target": "loras",
+      "type": "lora",
+      "trigger": "third-person perspective; over-the-shoulder camera",
+      "default_strength_i2v": 0.7,
+      "notes": "Repository recommends 0.6\u20130.85, starting at 0.7. Describes an INT8 reference architecture; verify compatibility with your exact H3 base."
+    },
+    {
+      "id": "camera_motion",
+      "name": "Camera Motion",
+      "repo_id": "Jojocodex/minimax-h3-Camera-Motion-lora",
+      "patterns": [
+        "camera_motion_h3_lora_v1_1000_pruned.safetensors",
+        "camera_motion_h3_lora_v1_3000_pruned.safetensors"
+      ],
+      "target": "loras",
+      "type": "lora",
+      "trigger": "",
+      "default_strength_i2v": 0.9,
+      "notes": "Required prompt trigger: `camera motion` at the very beginning of the prompt. Repository recommends strength_model 0.8\u20131.0; >1.2 may destabilize. Choose either 1000-step or 3000-step file, not both by default. Use a compatible pruned + INT8 + ConvRot H3 base."
+    },
+    {
+      "id": "turbo_ref2v",
+      "name": "LightX2V Ref2V 4-Step Dynamic-Rank",
+      "repo_id": "drbaph/MiniMax-H3-Turbo-Lora-ComfyUI",
+      "patterns": [
+        "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_resized_avg_rank_21_bf16.safetensors"
+      ],
+      "target": "loras",
+      "type": "lora",
+      "trigger": "",
+      "default_strength_i2v": 1.0,
+      "steps": 4,
+      "notes": "Ref2V-specific 4-step adapter. Use only with a compatible Ref2V workflow/base and matching sampling configuration."
+    },
+    {
+      "id": "hyperflow_8step",
+      "name": "HyperFlow 8-Step (Pruned BF16)",
+      "repo_id": "drbaph/MiniMax-H3-Turbo-Lora-ComfyUI",
+      "patterns": [
+        "minimax_h3_hyperflow_8step_v1.0_comfyui_pruned_bf16.safetensors"
+      ],
+      "target": "loras",
+      "type": "lora",
+      "trigger": "",
+      "default_strength_i2v": 1.0,
+      "steps": 8,
+      "notes": "For pruned/curve-form H3 base. Use the documented HyperFlow 8-step sigma schedule or compatible Euler/simple configuration. Not a generic 4-step adapter."
+    },
+    {
+      "id": "motion_transfer",
+      "name": "Motion Transfer v1.0 + TARA",
+      "repo_id": "Alissonerdx/Minimax-H3-ComfyUI",
+      "patterns": [
+        "loras/minimax_h3_motion_transfer_v1.0_ref2va.safetensors",
+        "loras/minimax_h3_motion_transfer_tara_v1.0_ref2va.safetensors",
+        "workflows/minimax_h3_motion_transfer_workflow_native_nodes_v1.0.json",
+        "workflows/minimax_h3_motion_transfer_tara_workflow_native_nodes_v1.0.json",
+        "docs/motion-transfer.md"
+      ],
+      "target": "loras",
+      "type": "motion_transfer",
+      "trigger": "motion_transfer:",
+      "default_strength_i2v": 1.0,
+      "notes": "Separate native workflows required. Requires current ComfyUI, ComfyUI-BFSNodes 1.115.33+ and VideoHelperSuite. LoRAs include training adapter V2; do not load it again. TARA has additional temporal-backend requirements for its fused Kitchen path."
+    },
+    {
+      "id": "fun_controlnet_2",
+      "name": "H3 Fun ControlNet Union 2.0 (Pruned BF16)",
+      "repo_id": "Comfy-Org/MiniMax-H3",
+      "patterns": [
+        "model_patches/minimax_h3_fun_controlnet_union_2.0_pruned_bf16.safetensors"
+      ],
+      "target": "model_patches",
+      "type": "model_patch",
+      "trigger": "",
+      "default_strength_i2v": 1.0,
+      "notes": "Model patch, not a LoRA. Current Comfy-Org 2.0 pruned BF16 release is 8.38 GB. Requires a compatible native H3 ControlNet workflow/node and control-video input. Do not use the legacy Alibaba original file as if it were the ComfyUI-pruned patch."
+    }
+  ]
+}

@@ -20,7 +20,7 @@ if [[ -z "${H3_DATA_ROOT:-}" ]]; then
   fi
 fi
 
-mkdir -p "$H3_DATA_ROOT"/{projects,models/diffusion_models,models/text_encoders,models/vae,models/loras,models/embeddings,comfyui_input,comfyui_output,logs,runtime}
+mkdir -p "$H3_DATA_ROOT"/{projects,models/diffusion_models,models/text_encoders,models/vae,models/loras,models/model_patches,models/embeddings,comfyui_input,comfyui_output,logs,runtime}
 
 # System packages required for video assembly and Git-based ComfyUI setup.
 NEED_SYSTEM_PACKAGES=0
@@ -122,6 +122,7 @@ h3_film_studio:
   text_encoders: text_encoders/
   vae: vae/
   loras: loras/
+  model_patches: model_patches/
   embeddings: embeddings/
 EOF
 else
@@ -137,7 +138,23 @@ h3_film_studio:
   text_encoders: text_encoders/
   vae: vae/
   loras: loras/
+  model_patches: model_patches/
   embeddings: embeddings/
+EOF
+  fi
+fi
+
+# Upgrade older persistent path blocks that already existed before model_patches
+# was introduced, without rewriting the user's YAML or creating duplicate keys.
+if ! grep -q '^model_patches:' "$EXTRA_PATHS"; then
+  if ! grep -q '^h3_film_studio_patch_models:' "$EXTRA_PATHS"; then
+    cat >> "$EXTRA_PATHS" <<EOF
+
+# MiniMax H3 ControlNet model patches (managed by setup_vastai.sh)
+h3_film_studio_patch_models:
+  base_path: $H3_DATA_ROOT/models
+  is_default: true
+  model_patches: model_patches/
 EOF
   fi
 fi

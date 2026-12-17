@@ -329,5 +329,6 @@ def default_binding() -> dict[str, Any]:
         "filename_binding": {"node_id": "", "input_name": "filename_prefix"},
         "duration_binding": {"node_id": "", "input_name": "length", "value_mode": "planned_frames"},
         "reference_bindings": [],
+        "lora_bindings": [],
         "notes": "Load the official MiniMax H3 Reference-to-Video workflow in ComfyUI and save it as API Format JSON. Map the actual node IDs after inspection.",
     }
