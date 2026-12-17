@@ -117,7 +117,6 @@ if [[ ! -f "$EXTRA_PATHS" ]]; then
 # MiniMax H3 Film Studio persistent model storage (managed by setup_vastai.sh)
 h3_film_studio:
   base_path: $H3_DATA_ROOT/models
-  is_default: true
   diffusion_models: diffusion_models/
   text_encoders: text_encoders/
   vae: vae/
@@ -133,7 +132,6 @@ else
 # MiniMax H3 Film Studio persistent model storage (managed by setup_vastai.sh)
 h3_film_studio:
   base_path: $H3_DATA_ROOT/models
-  is_default: true
   diffusion_models: diffusion_models/
   text_encoders: text_encoders/
   vae: vae/
@@ -146,17 +144,14 @@ fi
 
 # Upgrade older persistent path blocks that already existed before model_patches
 # was introduced, without rewriting the user's YAML or creating duplicate keys.
-if ! grep -q '^model_patches:' "$EXTRA_PATHS"; then
-  if ! grep -q '^h3_film_studio_patch_models:' "$EXTRA_PATHS"; then
+if ! grep -q '^h3_film_studio_patch_models:' "$EXTRA_PATHS"; then
     cat >> "$EXTRA_PATHS" <<EOF
 
 # MiniMax H3 ControlNet model patches (managed by setup_vastai.sh)
 h3_film_studio_patch_models:
   base_path: $H3_DATA_ROOT/models
-  is_default: true
   model_patches: model_patches/
 EOF
-  fi
 fi
 
 # Install the Studio-specific nodes without altering ComfyUI's Torch/CUDA packages.
@@ -182,13 +177,14 @@ RUNTIME_ENV="$H3_DATA_ROOT/runtime/runtime.env"
   printf 'export H3_MODEL_ROOT=%q\n' "$H3_DATA_ROOT/models"
   printf 'export COMFYUI_DIR=%q\n' "$COMFYUI_DIR"
   printf 'export COMFYUI_PYTHON=%q\n' "$COMFYUI_PYTHON"
-  printf 'export H3_COMFYUI_URL=%q\n' "http://127.0.0.1:8188"
+  printf 'export H3_COMFYUI_URL=%q\n' "${H3_COMFYUI_URL:-http://127.0.0.1:${H3_COMFYUI_PORT:-8188}}"
   printf 'export H3_COMFYUI_OUTPUT_DIR=%q\n' "${H3_COMFYUI_OUTPUT_DIR:-$H3_DATA_ROOT/comfyui_output}"
   printf 'export H3_COMFYUI_INPUT_DIR=%q\n' "${H3_COMFYUI_INPUT_DIR:-$H3_DATA_ROOT/comfyui_input}"
   printf 'export STREAMLIT_SERVER_ADDRESS=%q\n' "0.0.0.0"
-  printf 'export STREAMLIT_SERVER_PORT=%q\n' "8501"
-  printf 'export H3_COMFYUI_PORT=%q\n' "8188"
-  printf 'export H3_STUDIO_PORT=%q\n' "8501"
+  printf 'export STREAMLIT_SERVER_PORT=%q\n' "${H3_STUDIO_PORT:-8501}"
+  printf 'export H3_COMFYUI_PORT=%q\n' "${H3_COMFYUI_PORT:-8188}"
+  printf 'export H3_STUDIO_PORT=%q\n' "${H3_STUDIO_PORT:-8501}"
+  printf 'export H3_REQUIRE_EXISTING_COMFYUI=%q\n' "${H3_REQUIRE_EXISTING_COMFYUI:-0}"
 } > "$RUNTIME_ENV"
 chmod 600 "$RUNTIME_ENV"
 

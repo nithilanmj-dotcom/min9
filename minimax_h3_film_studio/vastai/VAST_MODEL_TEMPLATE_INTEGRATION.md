@@ -1,5 +1,7 @@
 # Connect MiniMax H3 Film Studio to Vast.ai's official H3 model template
 
+> For the current Vast H3 template integration, use [VAST_H3_QUICKSTART.md](VAST_H3_QUICKSTART.md). The older instructions below may refer to outdated ZIP names, ports, and startup behavior.
+
 Use Vast's official [MiniMax H3 model page](https://vast.ai/model/minimax-h3). Its catalog entry is a preconfigured **ComfyUI / MiniMax H3** deployment.
 
 ## Recommended deployment

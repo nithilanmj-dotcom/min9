@@ -1,5 +1,7 @@
 # Run MiniMax H3 Film Studio on Vast.ai
 
+> For the current Vast H3 template integration, use [VAST_H3_QUICKSTART.md](VAST_H3_QUICKSTART.md). The older instructions below may refer to outdated ZIP names, ports, and startup behavior.
+
 This package runs **ComfyUI and the Film Studio in the same Vast.ai container**. ComfyUI runs MiniMax H3 inference; the Studio manages projects, user-supplied shot instructions, queue state, and automatic MP4 assembly.
 
 ## 1. Recommended Vast.ai instance

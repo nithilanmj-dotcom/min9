@@ -73,15 +73,21 @@ import glob, os, shlex, sys
 root = os.path.realpath(sys.argv[1])
 for proc in glob.glob('/proc/[0-9]*/cmdline'):
     try:
-        raw = open(proc, 'rb').read().replace(b'\0', b' ').decode(errors='ignore')
-        args = shlex.split(raw)
+        raw = open(proc, 'rb').read()
+        args = [x.decode(errors='replace') for x in raw.split(b'\0') if x]
     except Exception:
         continue
-    if not any(a.endswith('main.py') and os.path.realpath(a) == os.path.join(root, 'main.py') for a in args):
+    try:
+        cwd = os.readlink(os.path.join(os.path.dirname(proc), 'cwd'))
+    except OSError:
+        continue
+    if not any(a.endswith('main.py') and os.path.realpath(os.path.join(cwd, a)) == os.path.join(root, 'main.py') for a in args):
         continue
     def get(flag, fallback):
-        try: return args[args.index(flag) + 1]
-        except (ValueError, IndexError): return fallback
+        try: value = args[args.index(flag) + 1]
+        except (ValueError, IndexError):
+            value = next ( (a.split('=', 1)[1] for a in args if a.startswith(flag + '=')), fallback)
+        return os.path.abspath(os.path.join(cwd, value))
     print(get('--input-directory', os.path.join(root, 'input')))
     print(get('--output-directory', os.path.join(root, 'output')))
     break
@@ -93,12 +99,12 @@ PY
   export H3_COMFYUI_INPUT_DIR="${H3_COMFYUI_INPUT_DIR:-${COMFY_PATHS[0]}}"
   export H3_COMFYUI_OUTPUT_DIR="${H3_COMFYUI_OUTPUT_DIR:-${COMFY_PATHS[1]}}"
 else
-  echo "No running ComfyUI API found; setup will configure/start ComfyUI from the detected folder."
-  export H3_COMFYUI_INPUT_DIR="${H3_COMFYUI_INPUT_DIR:-$H3_DATA_ROOT/comfyui_input}"
-  export H3_COMFYUI_OUTPUT_DIR="${H3_COMFYUI_OUTPUT_DIR:-$H3_DATA_ROOT/comfyui_output}"
+  echo "ERROR: No ComfyUI API found at $H3_COMFYUI_URL. Start the Vast template first, or set H3_COMFYUI_PORT and H3_COMFYUI_URL to its actual local address. Refusing to launch a duplicate." >&2
+  exit 1
 fi
 
 export H3_DATA_ROOT
+export H3_REQUIRE_EXISTING_COMFYUI=1
 bash "$SCRIPT_DIR/setup_vastai.sh"
 bash "$SCRIPT_DIR/start_services.sh"
 
@@ -108,4 +114,5 @@ if [[ -f "$COMFYUI_DIR/models/diffusion_models/$MODEL_NAME" || -f "$H3_DATA_ROOT
 else
   echo "NOTE: Exact BF16 Ref2VA filename not found in standard locations. Check the selected Vast variant/model folder in ComfyUI."
 fi
+echo "NOTE: Restart the template-managed ComfyUI service to load newly installed nodes and model paths; then rerun this connector."
 echo "Connection complete. Open the Film Studio using Vast's mapped container port 8501."

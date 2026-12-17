@@ -20,16 +20,29 @@ mkdir -p "$H3_DATA_ROOT/logs" "$H3_COMFYUI_OUTPUT_DIR" "$H3_COMFYUI_INPUT_DIR" "
 if curl -fsS "$H3_COMFYUI_URL/system_stats" >/dev/null 2>&1; then
   echo "ComfyUI already responds at $H3_COMFYUI_URL"
 else
-  if [[ ! -f "$COMFYUI_DIR/main.py" ]]; then echo "ComfyUI main.py missing: $COMFYUI_DIR" >&2; exit 1; fi
-  echo "Starting ComfyUI..."
-  cd "$COMFYUI_DIR"
-  nohup "$COMFYUI_PYTHON" main.py \
-    --listen 0.0.0.0 \
-    --port "$H3_COMFYUI_PORT" \
-    --output-directory "$H3_COMFYUI_OUTPUT_DIR" \
-    --input-directory "$H3_COMFYUI_INPUT_DIR" \
-    > "$H3_DATA_ROOT/logs/comfyui.log" 2>&1 < /dev/null &
-  echo $! > "$H3_DATA_ROOT/runtime/comfyui.pid"
+  if [[ "${H3_REQUIRE_EXISTING_COMFYUI:-0}" == "1" ]]; then
+    echo "Waiting for the template-managed ComfyUI at $H3_COMFYUI_URL..."
+    for i in $(seq 1 60); do
+      curl -fsS --max-time 5 "$H3_COMFYUI_URL/system_stats" >/dev/null 2>&1 && break
+      sleep 2
+    done
+    if ! curl -fsS --max-time 5 "$H3_COMFYUI_URL/system_stats" >/dev/null 2>&1; then
+      echo "ERROR: Template-managed ComfyUI is not responding at $H3_COMFYUI_URL; refusing to start a duplicate. Start it and retry." >&2
+      exit 1
+    fi
+  else
+    if [[ ! -f "$COMFYUI_DIR/main.py" ]]; then echo "ComfyUI main.py missing: $COMFYUI_DIR" >&2; exit 1; fi
+    echo "Starting ComfyUI..."
+    cd "$COMFYUI_DIR"
+    nohup "$COMFYUI_PYTHON" main.py \
+      --listen 0.0.0.0 \
+      --port "$H3_COMFYUI_PORT" \
+      --output-directory "$H3_COMFYUI_OUTPUT_DIR" \
+      --input-directory "$H3_COMFYUI_INPUT_DIR" \
+      > "$H3_DATA_ROOT/logs/comfyui.log" 2>&1 < /dev/null &
+    echo $! > "$H3_DATA_ROOT/runtime/comfyui.pid"
+  fi
+
 fi
 
 # Wait for ComfyUI API to become ready. H3 model loading occurs when a workflow runs.
@@ -56,6 +69,11 @@ for i in $(seq 1 60); do
   if curl -fsS "http://127.0.0.1:$H3_STUDIO_PORT/_stcore/health" >/dev/null 2>&1; then break; fi
   sleep 1
 done
+
+if ! curl -fsS "http://127.0.0.1:$H3_STUDIO_PORT/_stcore/health" >/dev/null 2>&1; then
+  echo "Film Studio did not become ready. Inspect $H3_DATA_ROOT/logs/studio.log" >&2
+  exit 1
+fi
 
 cat <<EOF
 
