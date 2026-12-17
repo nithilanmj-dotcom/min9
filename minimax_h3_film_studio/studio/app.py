@@ -6,6 +6,8 @@ import io
 import os
 import shutil
 import time
+import subprocess
+import sys
 from pathlib import Path
 
 import streamlit as st
@@ -15,6 +17,7 @@ from studio.comfy_client import ComfyError, ComfyClient, inspect_nodes, load_api
 from studio.core import ASSET_TYPES, PROJECT_DURATIONS, ProjectStore, default_binding
 from studio.render_queue import RenderQueue
 from studio.script_reader import extract_read_only_preview
+from studio.lora_manager import CATALOG as LORA_CATALOG, inventory as lora_inventory
 
 APP_ROOT = Path(__file__).resolve().parents[1]
 DATA_ROOT = Path(os.environ.get("H3_FILM_STUDIO_DATA", APP_ROOT / "projects")).expanduser().resolve()
@@ -38,7 +41,7 @@ with st.sidebar:
     st.header("Studio")
     st.caption("H3 pruned BF16 target · Ref2VA primary")
     st.caption(f"Project library: {DATA_ROOT}")
-    page = st.radio("Workspace", ["Projects", "Assets", "Shot Planner", "Render Setup", "Render Queue", "Film Assembly", "Rights & Diagnostics"])
+    page = st.radio("Workspace", ["Projects", "Assets", "Shot Planner", "Model Library", "Render Setup", "Render Queue", "Film Assembly", "Rights & Diagnostics"])
     st.divider()
     if projects:
         default_project = st.session_state.get("selected_project", projects[-1]["project_id"])
@@ -283,6 +286,41 @@ elif page == "Shot Planner":
                         st.success("Shot queued for another H3 take.")
                         st.rerun()
 
+elif page == "Model Library":
+    st.header("3 · MiniMax H3 adapter library")
+    st.write("Download the selected third-party assets into the persistent ComfyUI model folders. Model weights are not bundled in this Studio ZIP.")
+    inv = lora_inventory()
+    st.caption(f"Model root: {os.environ.get('H3_MODEL_ROOT', str(APP_ROOT / 'models'))}")
+    for folder, files in inv.items():
+        st.write(f"**{folder}** · {len(files)} installed file(s)")
+        if files:
+            st.code("\n".join(files), language="text")
+    st.divider()
+    for item in LORA_CATALOG["models"]:
+        with st.container(border=True):
+            st.subheader(item["name"])
+            st.caption(f"Repository: {item['repo_id']} · Target: models/{item['target']}")
+            st.write(item.get("notes", ""))
+            if item.get("trigger"):
+                st.code(f"Trigger: {item['trigger']}")
+            if st.button(f"Download / install · {item['name']}", key=f"install_{item['id']}"):
+                with st.spinner(f"Downloading {item['name']} from Hugging Face…"):
+                    try:
+                        result = subprocess.run(
+                            [sys.executable, "-m", "studio.lora_manager", "install", "--id", item["id"]],
+                            cwd=str(APP_ROOT), capture_output=True, text=True, timeout=7200
+                        )
+                        if result.returncode == 0:
+                            st.success("Installed successfully.")
+                            st.code(result.stdout or "Download complete.")
+                            st.rerun()
+                        else:
+                            st.error("Install failed. For gated repositories, accept the Hugging Face terms and run `huggingface-cli login` / set HF_TOKEN.")
+                            st.code((result.stderr or result.stdout)[-5000:])
+                    except subprocess.TimeoutExpired:
+                        st.error("Download timed out. Re-run the install from the Vast terminal; completed files remain in the HF cache.")
+    st.warning("Important: installing a weight does not automatically make it active. Add a corresponding existing LoRA loader node to your selected ComfyUI workflow, then map it in Render Setup. Motion Transfer and ControlNet require their own compatible workflow graphs; they are not ordinary drop-in LoRA toggles.")
+
 elif page == "Render Setup":
     st.header("4 · ComfyUI / H3 render setup")
     if require_project():
@@ -360,6 +398,27 @@ elif page == "Render Setup":
                     st.success("Workflow bindings saved.")
                 except Exception as e:
                     st.error(f"Could not save bindings: {e}")
+        st.subheader("Adapter / LoRA mappings")
+        st.caption("Add one mapping per existing ComfyUI LoRA loader node. The Studio edits only the named node widgets; it does not invent or rewire graph connections. For standard ComfyUI LoraLoaderModelOnly nodes, use lora_name and strength_model.")
+        lora_json = st.text_area("LoRA bindings (JSON)", json.dumps(binding.get("lora_bindings", []), indent=2), height=180,
+                                 help='Example: [{"enabled":true,"node_id":"42","name_input":"lora_name","strength_input":"strength_model","model_file":"3D-Animation-Style.safetensors","strength":0.4,"trigger":"3dsrx"}]')
+        if st.button("Save adapter mappings"):
+            try:
+                parsed = json.loads(lora_json)
+                if not isinstance(parsed, list):
+                    raise ValueError("LoRA bindings must be a JSON list.")
+                for item in parsed:
+                    if not isinstance(item, dict):
+                        raise ValueError("Each LoRA binding must be a JSON object.")
+                    if item.get("enabled", True) and not item.get("node_id"):
+                        raise ValueError("Every enabled LoRA mapping needs a real node_id.")
+                binding["lora_bindings"] = parsed
+                binding_path.write_text(json.dumps(binding, indent=2), encoding="utf-8")
+                st.success("Adapter mappings saved.")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Could not save adapter mappings: {e}")
+
         st.info("This app sends jobs to ComfyUI; ComfyUI must already have the official H3 models and working H3 workflow installed. Test one shot first. Still images are uploaded by API; local video/audio reference files are staged in the configured ComfyUI input directory and must be mapped to the correct loader nodes.")
 
 elif page == "Render Queue":

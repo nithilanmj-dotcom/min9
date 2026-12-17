@@ -4,7 +4,10 @@
   "comfyui_output_dir": "C:/ComfyUI/output",
   "comfyui_input_dir": "C:/ComfyUI/input",
   "prompt_bindings": [
-    {"node_id": "REPLACE_WITH_REAL_NODE_ID", "input_name": "text"}
+    {
+      "node_id": "REPLACE_WITH_REAL_NODE_ID",
+      "input_name": "text"
+    }
   ],
   "filename_binding": {
     "node_id": "REPLACE_WITH_SAVEVIDEO_NODE_ID",
@@ -22,5 +25,6 @@
       "input_name": "image"
     }
   ],
-  "notes": "Load the current official H3 R2V template and map actual API nodes. Never guess node IDs."
+  "notes": "Map actual prompt, filename, duration, reference and LoRA loader node IDs from the current API workflow. Never guess node IDs.",
+  "lora_bindings": []
 }

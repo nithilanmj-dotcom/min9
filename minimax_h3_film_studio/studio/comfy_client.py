@@ -194,6 +194,37 @@ def make_workflow(workflow_template: dict[str, Any], binding: dict[str, Any], sh
     if not duration_applied:
         raise ComfyError("No valid duration/frame-count binding is configured. Map the actual H3 latent/frame-count widget so shots use their planned durations.")
 
+    # Apply explicitly mapped LoRA loader widgets. Node IDs and field names are
+    # user-mapped from the uploaded API workflow; the Studio never guesses graph topology.
+    trigger_terms = []
+    for item in binding.get("lora_bindings", []):
+        if not item.get("enabled", True):
+            continue
+        nid = str(item.get("node_id", ""))
+        inputs = workflow.get(nid, {}).get("inputs", {}) if nid else {}
+        if not inputs:
+            raise ComfyError(f"LoRA binding references missing node {nid!r}. Re-map it against the current API workflow.")
+        name_field = str(item.get("name_input", "lora_name"))
+        strength_field = str(item.get("strength_input", "strength_model"))
+        filename = str(item.get("model_file", "")).strip()
+        if not filename:
+            raise ComfyError(f"LoRA binding for node {nid} has no model_file.")
+        if name_field not in inputs or strength_field not in inputs:
+            raise ComfyError(f"LoRA node {nid} must expose mapped inputs {name_field!r} and {strength_field!r}.")
+        if isinstance(inputs[name_field], list) or isinstance(inputs[strength_field], list):
+            raise ComfyError(f"LoRA node {nid} has connected inputs where unconnected widgets were expected.")
+        inputs[name_field] = filename
+        inputs[strength_field] = float(item.get("strength", 1.0))
+        trigger = str(item.get("trigger", "")).strip()
+        if trigger:
+            trigger_terms.append(trigger)
+    if trigger_terms:
+        # Trigger terms are appended once, preserving the user's original prompt.
+        workflow_prompt = prompt.rstrip() + "\n\nADAPTER TRIGGER TERMS: " + ", ".join(dict.fromkeys(trigger_terms))
+        for item in binding.get("prompt_bindings", []):
+            nid, field = str(item.get("node_id", "")), str(item.get("input_name", "text"))
+            if nid and nid in workflow and field in workflow[nid].get("inputs", {}) and not isinstance(workflow[nid]["inputs"][field], list):
+                workflow[nid]["inputs"][field] = workflow_prompt
     upload_map = upload_map or {}
     for ref in binding.get("reference_bindings", []):
         asset_id = str(ref.get("asset_id", ""))

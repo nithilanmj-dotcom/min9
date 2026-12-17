@@ -77,3 +77,15 @@ For Vast.ai, extract this package under `/workspace/minimax_h3_film_studio`, run
 ## Vast.ai official MiniMax H3 model template
 
 For the simplest deployment, use Vast's official [MiniMax H3 model page](https://vast.ai/model/minimax-h3), then connect the Film Studio to its preconfigured ComfyUI service. See `vastai/VAST_MODEL_TEMPLATE_INTEGRATION.md` and run `bash vastai/connect_vast_model.sh`.
+
+
+## Adapter library (v0.4)
+
+The **Model Library** page and `studio.lora_manager` installer support the supplied 3D-style, third-person, camera-motion, Turbo/HyperFlow, Motion Transfer and H3 Fun ControlNet assets. See `docs/ADAPTER_LIBRARY.md` for exact model names, triggers, strength starting points, workflow requirements and compatibility warnings.
+
+- Ordinary adapters install to `models/loras/`.
+- ControlNet weights install to `models/model_patches/`.
+- Motion Transfer native workflow JSONs are saved to `workflow_library/motion_transfer/`.
+- In Render Setup, map each installed LoRA to an actual loader node in the exported API workflow. The Studio never guesses node IDs or rewires the graph.
+
+Weights are downloaded on demand; they are not included in this ZIP. Gated Hugging Face repositories require the user to accept the terms and authenticate.
